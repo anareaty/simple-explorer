@@ -1,134 +1,128 @@
-import {
-	Editor,
-	MarkdownView,
-	MarkdownFileInfo,
-	Modal,
-	Notice,
-	Plugin,
-} from 'obsidian';
-import {
-	DEFAULT_SETTINGS,
-	MyPluginSettings,
-	SampleSettingTab,
-} from './settings';
+import { Plugin } from 'obsidian';
+import { activateTagExplorerView, renderTagExplorer, TagExplorerView, VIEW_TYPE_TAG_EXPLORER } from './views/tagView';
+import { activatePropExplorerView, PropExplorerView, renderPropExplorer, VIEW_TYPE_PROP_EXPLORER } from './views/propertyView';
+import { SE_DEFAULT_SETTINGS, SimpleExplorerSettings, SimpleExplorerSettingTab } from './settings';
+import { updateSelectedFile } from './utils/updateSelectedFile';
 
-// Remember to rename these classes and interfaces!
 
-/**
- * The plugin's entry point. Obsidian creates one instance of this class
- * when the plugin is enabled and calls {@link MyPlugin.onload}.
- */
-export default class MyPlugin extends Plugin {
-	/** The current settings, loaded in {@link MyPlugin.onload}. */
-	settings!: MyPluginSettings;
 
-	/**
-	 * Called when the plugin is enabled. Register commands, views and
-	 * event handlers here, so Obsidian can remove them when the plugin
-	 * is disabled.
-	 */
-	async onload() {
-		await this.loadSettings();
 
-		// This creates an icon in the left ribbon.
-		this.addRibbonIcon('dice', 'Sample', (_evt: MouseEvent) => {
-			// Called when the user clicks the icon.
-			new Notice('This is a notice!');
-		});
 
-		// This adds a status bar item to the bottom of the app. Does not work on mobile apps.
-		const statusBarItemEl = this.addStatusBarItem();
-		statusBarItemEl.setText('Status bar text');
+export default class SimpleExplorer  extends Plugin {
+  settings: SimpleExplorerSettings
+  selectedItems: HTMLElement[]
 
-		// This adds a simple command that can be triggered anywhere
-		this.addCommand({
-			id: 'open-modal-simple',
-			name: 'Open modal (simple)',
-			callback: () => {
-				new SampleModal(this.app).open();
-			},
-		});
-		// This adds an editor command that can perform some operation on the current editor instance
-		this.addCommand({
-			id: 'replace-selected',
-			name: 'Replace selected content',
-			editorCallback: (
-				editor: Editor,
-				_ctx: MarkdownView | MarkdownFileInfo,
-			) => {
-				editor.replaceSelection('Sample editor command');
-			},
-		});
-		// This adds a complex command that can check whether the current state of the app allows execution of the command
-		this.addCommand({
-			id: 'open-modal-complex',
-			name: 'Open modal (complex)',
-			checkCallback: (checking: boolean) => {
-				// Conditions to check
-				const markdownView =
-					this.app.workspace.getActiveViewOfType(MarkdownView);
-				if (markdownView) {
-					// If checking is true, we're simply "checking" if the command can be run.
-					// If checking is false, then we want to actually perform the operation.
-					if (!checking) {
-						new SampleModal(this.app).open();
-					}
 
-					// This command will only show up in Command Palette when the check function returns true
-					return true;
-				}
-				return false;
-			},
-		});
+  async onload() {
+    await this.loadSettings();
 
-		// This adds a settings tab so the user can configure various aspects of the plugin
-		this.addSettingTab(new SampleSettingTab(this.app, this));
+    this.selectedItems = []
 
-		// If the plugin hooks up any global DOM events (on parts of the app that doesn't belong to this plugin)
-		// Using this function will automatically remove the event listener when this plugin is disabled.
-		this.registerDomEvent(activeDocument, 'click', (_evt: MouseEvent) => {
-			new Notice('Click');
-		});
+    this.registerView(
+      VIEW_TYPE_TAG_EXPLORER,
+      (leaf) => new TagExplorerView(leaf, this)
+    );
 
-		// When registering intervals, this function will automatically clear the interval when the plugin is disabled.
-		this.registerInterval(
-			window.setInterval(() => console.log('setInterval'), 5 * 60 * 1000),
+    this.registerView(
+      VIEW_TYPE_PROP_EXPLORER,
+      (leaf) => new PropExplorerView(leaf, this)
+    );
+
+    this.addCommand({
+      id: "activate-tag-explorer-view",
+      name: "Open tag explorer",
+      callback: () => {
+        activateTagExplorerView(this);
+      }
+    });
+
+    this.addCommand({
+      id: "activate-prop-explorer-view",
+      name: "Open properties explorer",
+      callback: () => {
+        activatePropExplorerView(this);
+      }
+    });
+
+
+    this.registerEvent(this.app.metadataCache.on('changed', () => {
+      this.updateExplorers()
+    }));
+
+
+    this.registerEvent(this.app.vault.on('delete', () => {
+      this.updateExplorers()
+    }));
+
+    this.registerEvent(this.app.vault.on("rename", async (file, oldPath) => {
+      //@ts-ignore
+      await this.app.metadataCache.computeMetadataAsync(file)
+      this.updateExplorers();
+    }));
+
+    this.registerEvent(
+			this.app.workspace.on("layout-change", async () => {
+				updateSelectedFile(this)
+			})
 		);
-	}
 
-	/**
-	 * Called when the plugin is disabled. Anything registered with the
-	 * `register*` helpers is cleaned up automatically.
-	 */
-	onunload() {}
-
-	/**
-	 * Loads the saved settings, filling in a default for every value that
-	 * has not been saved yet.
-	 */
-	async loadSettings() {
-		this.settings = Object.assign(
-			{},
-			DEFAULT_SETTINGS,
-			(await this.loadData()) as Partial<MyPluginSettings>,
+		this.registerEvent(
+			this.app.workspace.on("file-open", async () => {
+				updateSelectedFile(this)
+			})
 		);
-	}
 
-	/** Saves the current settings to the plugin's `data.json`. */
-	async saveSettings() {
-		await this.saveData(this.settings);
-	}
+
+
+
+    
+
+
+    this.addSettingTab(new SimpleExplorerSettingTab(this.app, this));
+
+  }
+
+
+  onunload() {
+  }
+
+
+
+
+
+  updateExplorers() {
+    let tagLeaves = this.app.workspace.getLeavesOfType(VIEW_TYPE_TAG_EXPLORER)
+    let tagLeaf = tagLeaves[0]
+    if (tagLeaf) {
+      let view = tagLeaf.view
+      if (view instanceof TagExplorerView) {
+        let container = view.contentEl
+        renderTagExplorer(container, this)
+      }
+    }
+
+    let propLeaves = this.app.workspace.getLeavesOfType(VIEW_TYPE_PROP_EXPLORER)
+    let propLeaf = propLeaves[0]
+    if (propLeaf) {
+      let view = propLeaf.view
+      if (view instanceof PropExplorerView) {
+        let container = view.contentEl
+        renderPropExplorer(container, this)
+      }
+    }
+  }
+
+
+  async loadSettings() {
+    this.settings = Object.assign({}, SE_DEFAULT_SETTINGS, await this.loadData());
+  }
+
+
+  async saveSettings() {
+    await this.saveData(this.settings);
+  }
+
+
 }
 
-/** A modal that shows a short message, opened by the sample commands. */
-class SampleModal extends Modal {
-	onOpen() {
-		const { contentEl } = this;
-		contentEl.setText('Woah!');
-	}
 
-	onClose() {
-		const { contentEl } = this;
-		contentEl.empty();
-	}
-}

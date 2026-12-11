@@ -1,43 +1,48 @@
 import { App, PluginSettingTab, Setting } from 'obsidian';
-import MyPlugin from './main';
+import SimpleExplorer from "./main";
 
-/** The settings this plugin saves. */
-export interface MyPluginSettings {
-	/** An example text setting. */
-	mySetting: string;
+
+export interface SimpleExplorerSettings {
+    selectedTags: string[];
+    sort: string;
+    sortDir: string;
+    sortingProp: string;
+    selectedFolder: string;
+    selectedProp: string;
+    selectedPropValue: any;
 }
 
-/** The value of each setting until the user changes it. */
-export const DEFAULT_SETTINGS: MyPluginSettings = {
-	mySetting: 'default',
-};
+export const SE_DEFAULT_SETTINGS: SimpleExplorerSettings = {
+    selectedTags: [],
+    sort: "name",
+    sortDir: "asc",
+    sortingProp: "sort",
+    selectedFolder: "/",
+    selectedProp: "",
+    selectedPropValue: ""
+}
 
-/** The plugin's tab in the Obsidian settings window. */
-export class SampleSettingTab extends PluginSettingTab {
-	plugin: MyPlugin;
 
-	constructor(app: App, plugin: MyPlugin) {
+export class SimpleExplorerSettingTab extends PluginSettingTab {
+	plugin: SimpleExplorer;
+
+	constructor(app: App, plugin: SimpleExplorer) {
 		super(app, plugin);
 		this.plugin = plugin;
 	}
 
-	/** Builds the tab's content each time the user opens it. */
 	display(): void {
-		const { containerEl } = this;
-
+		const {containerEl} = this;
 		containerEl.empty();
-
-		new Setting(containerEl)
-			.setName('Settings #1')
-			.setDesc("It's a secret")
-			.addText((text) =>
-				text
-					.setPlaceholder('Enter your secret')
-					.setValue(this.plugin.settings.mySetting)
-					.onChange(async (value) => {
-						this.plugin.settings.mySetting = value;
-						await this.plugin.saveSettings();
-					}),
-			);
+        new Setting(containerEl)
+        .setName("Сортировочное свойство")
+        .addText((text) => text
+        .setValue(this.plugin.settings.sortingProp)
+        .onChange(async (value) => {
+            this.plugin.settings.sortingProp = value;
+            await this.plugin.saveSettings();
+        }));
 	}
 }
+
+

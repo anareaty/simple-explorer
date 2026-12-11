@@ -1,8 +1,136 @@
-/*
 
-This CSS file will be included with your plugin, and
-available in the app when your plugin is enabled.
+.tag-explorer-placeholder {
+    font-size: var(--nav-item-size);
+    margin: auto;
+}
 
-If your plugin does not need CSS, delete this file.
+.tag-explorer-tag-item {
+    /*margin: 0 2px;*/
+    padding: 0.15em 0.5em;
+    display: flex;
+    font-size: var(--nav-item-size);
+    --icon-size: 1em;
+    background-color: var(--tag-background);
+    color: var(--tag-color);
+    border-radius: var(--tag-radius);
+    height: fit-content;
+    --icon-stroke: var(--icon-s-stroke-width);
+}
 
-*/
+.tag-explorer-tag-item:hover {
+    background-color: var(--tag-background-hover);
+}
+
+.tag-explorer-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-self: center;
+    /*padding: 0 4px;*/
+    gap: 2px;
+}
+
+.tag-explorer-header {
+    align-self: flex-start;
+    flex-wrap: nowrap;
+    margin-left: auto;
+
+}
+
+.tag-explorer-container {
+    display: flex;
+}
+
+.tag-explorer-tag-item:not(:hover) .tag-explorer-tag-remove {
+    opacity: 0.5;
+}
+
+.tag-explorer-tag-remove svg {
+    vertical-align: middle;
+}
+
+.tag-explorer-tag-text,
+.tag-explorer-tag-remove {
+    margin: auto;
+}
+
+.tag-items-container {
+    padding-top: 0.5em;
+}
+
+
+.tag-explorer-item-self {
+    padding-left: 8px;
+}
+
+.tag-folder-container {
+    display: flex;
+    /*opacity: 0.8;*/
+}
+
+.tag-explorer-folder-name {
+    display: flex;
+    flex-grow: 1;
+    margin: auto;
+    /*padding: 0 4px;*/
+    font-size: var(--font-ui-smaller);
+    color: var(--nav-item-color);
+    --icon-size: 1.2em;
+}
+
+.tag-folder-icon {
+    margin-right: 4px;
+}
+
+
+.tag-explorer-prop-name-text,
+.tag-explorer-prop-value-text {
+    vertical-align: middle;
+    margin: auto 0;
+}
+
+
+.tag-explorer-prop-name,
+.tag-explorer-prop-value {
+    display: flex;
+    flex-grow: 1;
+    align-items: center;
+}
+
+.tag-explorer-prop-name {
+    font-size: var(--nav-item-size);
+}
+
+.tag-explorer-prop-value-text {
+    word-break: break-all;
+    font-size: var(--nav-item-size);
+}
+
+
+.tag-explorer-prop-value {
+    flex-wrap: wrap;
+    gap: 2px;
+   /* padding-left: 12px;*/
+}
+
+
+.tag-explorer-tag-text {
+    white-space: nowrap;
+}
+
+
+.tag-explorer-prop-icon {
+    margin-right: 4px;
+    --icon-size: 1.2em;
+}
+
+.tag-explorer-prop-icon svg {
+    display: block;
+
+
+
+}
+
+
+.tag-explorer-prop-name {
+    color: var(--nav-item-color);
+}
